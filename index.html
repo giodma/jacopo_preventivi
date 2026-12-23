@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
- <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Studio">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio</title>
@@ -88,6 +85,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
  <div class="opt noprint"><label style="margin:0" for="vd">Validità del preventivo (giorni)</label><input id="vd" type="number" min="0" value="30"></div>
  <label>Oneri esclusi dal compenso</label>
  <ul id="onl"></ul>
+ <p class="note noprint">Se il cliente ti anticipa la somma per pagare un onere, scrivi l’importo accanto alla voce: viene trattato come anticipazione in nome e per conto del cliente (art. 15, c. 1, n. 3, D.P.R. 633/1972), esclusa dal compenso e dalla base imponibile, quindi senza IVA, Inarcassa, INPS e imposta. Vanno documentate con le ricevute; in fattura elettronica si indica la natura N1. Per i dettagli confermati col commercialista.</p>
  <div class="chips noprint" id="ons"></div>
  <div class="opt noprint" style="margin-top:8px"><input id="onn" style="width:100%" placeholder="Es. Diritti di segreteria comunali"><button class="btn" id="ona">Aggiungi</button></div>
  <button class="btn noprint" id="onr">Ricorda per le prestazioni di questo preventivo</button>
@@ -120,8 +118,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="sig"><p>Per accettazione e impegno al pagamento (firma del cliente):</p><div class="line"></div><p>Data: ________________</p></div>
 <div class="card noprint"><h2>Stato e documenti</h2>
  <div class="opt"><label style="margin:0" for="stt">Stato</label><select id="stt"></select></div>
+  <p class="note">Quando imposti «Firmato» e salvi, il preventivo va in automatico in Contabilità: entrata dell’incasso e uscite per Inarcassa, INPS e imposte (il saldo mostra il netto).</p>
  <label for="fl">Proforma firmato dal cliente</label><input id="fl" type="file" accept="application/pdf,image/*">
- <p class="note" id="fln"></p></div>
+ <p class="note" id="fln"></p>
+ <label for="atf" style="margin-top:12px">Altri allegati: fattura emessa, ricevute degli oneri anticipati…</label>
+ <div class="opt"><label style="margin:0" for="atk">Tipo</label><select id="atk"><option>Fattura emessa</option><option>Ricevuta onere anticipato</option><option>Altro</option></select></div>
+ <input id="atf" type="file" accept="application/pdf,image/*">
+ <ul id="atl" class="note" style="padding-left:18px"></ul></div>
 <p class="note noprint">Versione app: 28/11-c, controlli su nome e codice fiscale</p>
 <div class="bar noprint"><button class="btn p" id="sv">Salva preventivo</button><button class="btn" id="pp">Stampa proforma</button><button class="btn" id="pr">Stampa preventivo</button><button class="btn" id="rs">Nuovo preventivo</button></div>
 <div class="bar noprint" style="margin-top:8px"><button class="btn" id="dp">Scarica preventivo (PDF)</button><button class="btn" id="dpf">Scarica proforma (PDF)</button></div>
@@ -131,7 +134,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
  <div class="opt"><label style="margin:0" for="ry">Anno</label><input id="ry" type="number" style="width:96px"></div>
  <div id="ryr"></div>
  <p class="note">Conta come incassato ciò che segni “Saldato” o “Fattura consegnata”, nell’anno del numero del preventivo. Stima indicativa, da verificare con il commercialista.</p></div>
-<div class="card noprint" style="margin-top:12px"><h2>Preventivi salvati</h2><div id="lst"><p class="note">Nessun preventivo salvato.</p></div></div>
+<div class="card noprint" style="margin-top:12px"><h2>Preventivi salvati</h2><input id="lq" type="search" placeholder="Cerca per cliente, numero o stato" style="width:100%;margin-bottom:8px"><div id="lst"><p class="note">Nessun preventivo salvato.</p></div>
+ <div class="bar" style="margin-top:10px"><button class="btn" id="bk">Scarica copia di sicurezza</button></div>
+ <p class="note">Preventivi, allegati e impostazioni sono già salvati online sul tuo account: se cambi telefono li ritrovi aprendo l’app. La copia di sicurezza (file JSON) contiene preventivi, impostazioni e contabilità; i file allegati restano online.</p></div>
 </section>
 <section id="sec-cont" hidden>
 <div class="top"><div class="brand"><img src="data:image/png;base64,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" width="36" height="36" alt="Logo Js"><span>Jacopo Sforza · Architetto</span></div></div>
@@ -162,7 +167,7 @@ var $=function(i){return document.getElementById(i)};
 var eur=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',useGrouping:'always'});
 var DEF=[["Sopralluogo e rilievo",150],["CILA",800],["SCIA",1000],["Apertura attività commerciale",1200],["Pratica insegna",500],["Struttura extra ricettiva",1500],["Progetto di arredo",2500],["Direzione lavori",1500]];
 var lis=DEF,dbDoc=null;
-var OM={},ON=[];var F=['cap','ivp','imp','cf','inps','rvp','sn','sq','sp','sb','vd','ncd'];
+var OM={},ON=[],ANT={};var F=['cap','ivp','imp','cf','inps','rvp','sn','sq','sp','sb','vd','ncd'];
 function pack(){var o={v:2,items:lis.map(function(v){return {n:v[0],p:v[1]}}),iv:$('iv').checked,bo:$('bo').checked,ded:$('ded').checked,rv:$('rv').checked,onm:Object.keys(OM).map(function(k){return {k:k,v:OM[k]}})};F.forEach(function(k){o[k]=$(k).value});return o}
 function apply(p){
  if(!p)return;
@@ -198,11 +203,11 @@ function calc(){var bn=$('bn');if(bn)bn.textContent=[$('sn').value,$('sq').value
   r.querySelector('.tot').textContent=eur.format(t);im+=t});
  var sc=im*N('sc')/100,b=im-sc,ig=b*N('cap')/100,rv=$('rv').checked?b*N('rvp')/100:0;
  var on=$('iv').checked,iva=on?(b+ig+rv)*N('ivp')/100:0,bo=(!on&&$('bo').checked)?2:0;
- var tot=b+ig+rv+iva+bo;LT=tot;sug();yr();
- $('sum').innerHTML=R('Compensi',eur.format(im))+(sc?R('Sconto',eur.format(-sc)):'')+R('Contributo integrativo Inarcassa '+N('cap')+'%',eur.format(ig))+(rv?R('Rivalsa INPS '+N('rvp')+'%',eur.format(rv)):'')+(on?R('IVA '+N('ivp')+'%',eur.format(iva)):'')+(bo?R('Marca da bollo',eur.format(bo)):'')+R('Totale da pagare',eur.format(tot),'t');
+ var an=0;ON.forEach(function(t){if(ANT[t]>0)an+=ANT[t]});var tot=b+ig+rv+iva+bo+an;LT=tot;sug();yr();
+ $('sum').innerHTML=R('Compensi',eur.format(im))+(sc?R('Sconto',eur.format(-sc)):'')+R('Contributo integrativo Inarcassa '+N('cap')+'%',eur.format(ig))+(rv?R('Rivalsa INPS '+N('rvp')+'%',eur.format(rv)):'')+(on?R('IVA '+N('ivp')+'%',eur.format(iva)):'')+(bo?R('Marca da bollo',eur.format(bo)):'')+(an?R('Oneri anticipati per conto del cliente (art. 15 DPR 633/72, esclusi da base imponibile)',eur.format(an)):'')+R('Totale da pagare',eur.format(tot),'t');
  $('regn').style.display=on?'none':'block';
  var gr=b+rv;LC=gr;var base=gr*N('cf')/100,inps=base*N('inps')/100,bi=$('ded').checked?base-inps:base,imp=bi*N('imp')/100,net=gr-inps-imp;
- $('mine').innerHTML=R('Il cliente ti paga',eur.format(tot))+R('− Inarcassa (integrativo)',eur.format(-ig),'m')+(bo?R('− Bollo da versare',eur.format(-bo),'m')+'':'')+(on?R('− IVA da versare',eur.format(-iva),'m'):'')+R(rv?'= Tuo compenso, con rivalsa INPS':'= Tuo compenso',eur.format(gr))+R('− INPS su '+eur.format(base),eur.format(-inps),'m')+R('− Imposta '+N('imp')+'% su '+eur.format(bi),eur.format(-imp),'m')+R('Ti resta netto',eur.format(net),'t ok')+R('Da mettere da parte',eur.format(inps+imp),'m')}
+ $('mine').innerHTML=R('Il cliente ti paga',eur.format(tot))+R('− Inarcassa (integrativo)',eur.format(-ig),'m')+(an?R('− Oneri che paghi per conto del cliente (art. 15)',eur.format(-an),'m'):'')+(bo?R('− Bollo da versare',eur.format(-bo),'m')+'':'')+(on?R('− IVA da versare',eur.format(-iva),'m'):'')+R(rv?'= Tuo compenso, con rivalsa INPS':'= Tuo compenso',eur.format(gr))+R('− INPS su '+eur.format(base),eur.format(-inps),'m')+R('− Imposta '+N('imp')+'% su '+eur.format(bi),eur.format(-imp),'m')+R('Ti resta netto',eur.format(net),'t ok')+R('Da mettere da parte',eur.format(inps+imp),'m');window.LX={an:an,tot:tot,ig:ig,bo:bo,iva:iva,inps:inps,imp:imp,net:net}}
 ['sc','iv','ivp','bo','cap','imp','cf','inps','ded','rv','rvp','sn','sq','sp','sb','vd','ncd'].forEach(function(i){$(i).addEventListener('input',function(){calc();if(F.indexOf(i)>=0||i==='iv'||i==='bo'||i==='ded'||i==='rv')save()})});
 $('add').onclick=function(){addRow('',1,'')};
 var LT=0,LC=0,cur={},col=null,AS=null,list=[];
@@ -210,15 +215,15 @@ var STS=['Bozza','Proforma inviato','Firmato','Saldato','Fattura consegnata'];
 STS.forEach(function(s,i){var o=document.createElement('option');o.value=i;o.textContent=s;$('stt').appendChild(o)});
 function setCur(){$('ttl').textContent=cur.num?'Preventivo n. '+cur.num:'Preventivo';$('stt').value=cur.st||0;var f=$('fln');f.textContent='';
  if(cur.sid){var a=document.createElement('a');a.href='/_blob/'+cur.sid;a.target='_blank';a.rel='noopener';a.textContent='Apri il proforma firmato: '+(cur.sname||'file');f.appendChild(a)}
- else f.textContent=col?'Nessun file caricato. Salva il preventivo, poi carica il proforma firmato.':'Salvataggio non disponibile qui.'}
+ else f.textContent=col?'Nessun file caricato. Salva il preventivo, poi carica il proforma firmato.':'Salvataggio non disponibile qui.';drawAtt()}
 function body(){var rows=[];document.querySelectorAll('.item').forEach(function(r){rows.push({d:r.querySelector('.rd').value,q:parseFloat(r.querySelector('.rq').value)||0,p:parseFloat(r.querySelector('.rp').value)||0})});
- return {id:cur.id,num:cur.num,cli:$('cli').value,tp:$('ctp').value,cpi:$('cpi').value,cfi:$('cfi').value.toUpperCase(),cad:$('cad').value,csd:$('csd').value,rv:$('rv').checked,rvp:N('rvp'),ogg:$('ogg').value,dat:$('dat').value,sc:N('sc'),rows:rows,cap:N('cap'),ivp:N('ivp'),iv:$('iv').checked,bo:$('bo').checked,st:+$('stt').value,sid:cur.sid||'',sname:cur.sname||'',tot:LT,cmp:LC,vd:N('vd'),ncd:$('ncd').value,onr:ON.slice(),ts:Date.now()}}
+ return {id:cur.id,num:cur.num,cli:$('cli').value,tp:$('ctp').value,cpi:$('cpi').value,cfi:$('cfi').value.toUpperCase(),cad:$('cad').value,csd:$('csd').value,rv:$('rv').checked,rvp:N('rvp'),ogg:$('ogg').value,dat:$('dat').value,sc:N('sc'),rows:rows,cap:N('cap'),ivp:N('ivp'),iv:$('iv').checked,bo:$('bo').checked,st:+$('stt').value,sid:cur.sid||'',sname:cur.sname||'',att:(cur.att||[]),tot:LT,cmp:LC,vd:N('vd'),ncd:$('ncd').value,onr:ON.slice(),ant:(function(){var A={};ON.forEach(function(t){if(ANT[t]>0)A[t]=ANT[t]});return A})(),ts:Date.now()}}
 function nextNum(){var y=new Date().getFullYear(),m=0;list.forEach(function(x){var p=String(x.num||'').split('-');if(p[0]==y)m=Math.max(m,parseInt(p[1])||0)});return y+'-'+String(m+1).padStart(3,'0')}
 var store={};try{store=JSON.parse(localStorage.getItem('pv')||'{}')}catch(e){}
 function persist(){try{localStorage.setItem('pv',JSON.stringify(store));return true}catch(e){return false}}
 function refreshList(){list=Object.keys(store).map(function(k){return store[k]}).sort(function(a,b){return String(b.num).localeCompare(String(a.num))});drawList();yr()}
 var mt=null;
-function msg(t,k){var m=$('msg');m.textContent=t||'';m.className='toast noprint'+(t?' on':'')+(k==='err'?' err':'');m.setAttribute('role',k==='err'?'alert':'status');clearTimeout(mt);if(t&&k!=='err')mt=setTimeout(function(){m.className='toast noprint'},9000)}
+function msg(t,k){var m=$('msg');m.textContent=(t||'')+(t&&k!=='err'&&window.__sy&&Date.now()-window.__syt<12000?' '+window.__sy:'');m.className='toast noprint'+(t?' on':'')+(k==='err'?' err':'');m.setAttribute('role',k==='err'?'alert':'status');clearTimeout(mt);if(t&&k!=='err')mt=setTimeout(function(){m.className='toast noprint'},9000)}
 function fail(w,e){try{console.error(w,e)}catch(x){}msg(w+(e&&e.message?' ('+e.message+')':''),'err')}
 function guard(f,w){return function(){try{var r=f.apply(this,arguments);if(r&&typeof r.catch==='function')r.catch(function(e){fail(w,e)});return r}catch(e){fail(w,e)}}}
 window.addEventListener('error',function(ev){if(ev&&(ev.error||ev.message))fail('Errore imprevisto',ev.error||{message:ev.message})});
@@ -263,7 +268,7 @@ $('sv').onclick=async function(){
  if(!$('cli').value.trim()){msg('Inserisci il nome dell’intestatario per salvare.','err');return}
  if($('ctp').value==='pf'&&badName($('cli').value)){msg('Nome e cognome: togli numeri e simboli per salvare.','err');$('cli').focus();return}
  if(!cur.id){cur.id='p'+Date.now();cur.num=nextNum()}
- cur.st=+$('stt').value;var o=body();store[cur.id]=o;var okL=persist();refreshList();setCur();
+ cur.st=+$('stt').value;calc();var o=body(),pst=(store[cur.id]||{}).st||0;store[cur.id]=o;var okL=persist();refreshList();setCur();try{if(window.studioSync){var sy=window.studioSync(o,window.LX,pst);if(sy){window.__sy=sy;window.__syt=Date.now()}}}catch(e){console.error(e)}
  if(!okL&&!col){msg('Non riesco a salvare: la memoria del dispositivo è piena o bloccata.','err');return}
  if(col){try{await col.doc(cur.id).set(o);msg('Preventivo n. '+cur.num+' salvato e sincronizzato.')}catch(e){console.error(e);if(okL)msg('Preventivo n. '+cur.num+' salvato su questo dispositivo, ma la sincronizzazione non è riuscita.','err');else msg('Salvataggio non riuscito. Riprova.','err')}}
  else msg('Preventivo n. '+cur.num+' salvato su questo dispositivo.')};
@@ -276,7 +281,8 @@ function docHtml(pf){var t=$('ctp').value,rows='';
  if(!pf&&N('vd')>0&&$('dat').value){var q=$('dat').value.split('-'),vt=new Date(+q[0],+q[1]-1,+q[2]+N('vd'));val='Valido fino al '+('0'+vt.getDate()).slice(-2)+'/'+('0'+(vt.getMonth()+1)).slice(-2)+'/'+vt.getFullYear()}
  var sm='';document.querySelectorAll('#sum .row').forEach(function(r){var sp=r.querySelectorAll('span');sm+='<div class="'+(r.classList.contains('t')?'t':'')+'"><span>'+esc(sp[0].textContent)+'</span><span class="v">'+esc(fx(sp[1].textContent))+'</span></div>'});
  var note=pf?'Documento non valido ai fini fiscali. La fattura sarà emessa a pagamento avvenuto.':($('iv').checked?'':'Operazione senza IVA, in regime forfettario.');
- var on=ON.length?'<h3>Oneri esclusi dal compenso (a carico del cliente)</h3>'+ON.map(function(x){return '<div>• '+esc(x)+'</div>'}).join(''):'';
+ var anT=0;ON.forEach(function(t){if(ANT[t]>0)anT+=ANT[t]});
+ var on=ON.length?'<h3>Oneri esclusi dal compenso</h3>'+ON.map(function(x){return '<div>• '+esc(x)+(ANT[x]>0?' — anticipato dal cliente: '+esc(fx(eur.format(ANT[x]))):' — a carico del cliente')+'</div>'}).join('')+(anT>0?'<div class="pre" style="margin-top:4px">Le somme anticipate dal cliente sono dovute a titolo di rimborso di anticipazioni fatte in nome e per conto del cliente e non concorrono a formare la base imponibile ai sensi dell’art. 15, c. 1, n. 3, D.P.R. 633/1972; saranno regolarmente documentate.</div>':''):'';
  var nc=$('ncd').value.trim()?'<h3>Note e condizioni</h3><div class="pre">'+esc($('ncd').value.trim())+'</div>':'';
  var ft=[];if($('sp').value)ft.push('P. IVA '+$('sp').value);if($('sb').value)ft.push('IBAN '+$('sb').value);
  var css='@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0}body{font:10pt/1.45 Helvetica,Arial,sans-serif;color:#14151A;padding:14mm 18mm 18mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.c{text-align:center}.logo{width:14mm;height:14mm;display:block;margin:0 auto}.nm{font:700 20pt "Times New Roman",Times,serif;margin:3mm 0 0}.mu{color:#5A5C66}.rule{border-top:.4mm solid #2E5B45;margin:4mm 0 6mm}.ti{font:700 17pt "Times New Roman",Times,serif}.cl{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin:7mm 0 6mm}.lb{color:#5A5C66;font-size:8.5pt}b{font-weight:700}table{width:100%;border-collapse:collapse}th{font-size:9.5pt;text-align:right;border-bottom:.4mm solid #2E5B45;padding:0 0 2mm}td{padding:2.6mm 0;border-bottom:.3mm solid #E4DFD2;text-align:right}th:first-child,td:first-child{text-align:left}th:nth-child(n+2),td:nth-child(n+2){width:26mm}tr{break-inside:avoid}.sm{width:92mm;margin:5mm 0 0 auto;font-size:9.5pt;break-inside:avoid}.sm div{display:flex;justify-content:space-between;padding:.9mm 0;color:#5A5C66}.sm .v{color:#14151A}.sm .t{margin-top:2mm;padding:2.2mm 3mm;border:.4mm solid #2E5B45;background:#EDF3EE;font-weight:700;font-size:12pt;color:#14151A}.nt{margin-top:6mm;font-size:9pt;color:#5A5C66;text-align:center}h3{font:700 9.5pt Helvetica,Arial,sans-serif;margin:6mm 0 1mm}.pre{white-space:pre-wrap}.sg{margin-top:12mm;color:#5A5C66;break-inside:avoid}.sg i{display:block;border-bottom:.3mm solid #14151A;width:100mm;height:14mm}.ft{position:fixed;bottom:8mm;left:0;right:0;text-align:center;font-size:8pt;color:#5A5C66}';
@@ -354,16 +360,41 @@ $('fl').onchange=async function(){var f=this.files[0],inp=this;if(!f)return;
  if(!AS){no('Il caricamento di file non è disponibile in questa vista.');return}
  $('fln').textContent='Caricamento…';
  try{var r=await AS.upload(f);cur.sid=r.id;cur.sname=f.name;if(+$('stt').value<2)$('stt').value=2;$('sv').click();msg('Proforma firmato caricato.')}catch(e){console.error(e);no('Caricamento non riuscito. Riprova.')}inp.value=''};
-function openP(x){cur={id:x.id,num:x.num,st:x.st,sid:x.sid,sname:x.sname};
- $('cli').value=x.cli||'';$('ctp').value=x.tp||'pf';$('cpi').value=x.cpi||'';$('cfi').value=(x.cfi||'').toUpperCase();$('cad').value=x.cad||'';$('csd').value=x.csd||'';$('rv').checked=!!x.rv;$('rvp').value=x.rvp||4;applyTp();$('ogg').value=x.ogg||'';$('dat').value=x.dat||'';$('sc').value=x.sc||0;$('cap').value=x.cap;$('ivp').value=x.ivp;$('iv').checked=!!x.iv;$('bo').checked=!!x.bo;$('vd').value=x.vd==null?30:x.vd;$('ncd').value=x.ncd||'';ON=(x.onr||[]).slice();drawON();
+function drawAtt(){var u=$('atl');if(!u)return;u.innerHTML='';var A=cur.att||[];
+ if(!A.length){var e=document.createElement('li');e.textContent='Nessun altro allegato.';u.appendChild(e);return}
+ A.forEach(function(a,i){var li=document.createElement('li');li.appendChild(document.createTextNode((a.k||'Allegato')+': '));
+  var l=document.createElement('a');l.href='/_blob/'+a.id;l.target='_blank';l.rel='noopener';l.textContent=a.name||'file';li.appendChild(l);
+  var b=document.createElement('button');b.className='btn noprint';b.style.cssText='padding:0 8px;margin-left:8px';b.textContent='Elimina';
+  b.onclick=async function(){if(!confirm('Eliminare questo allegato? Il file viene cancellato per sempre.'))return;try{if(AS&&AS.delete)await AS.delete(a.id)}catch(e){console.error(e)}cur.att.splice(i,1);$('sv').click()};
+  li.appendChild(b);u.appendChild(li)})}
+$('atf').onchange=async function(){var f=this.files[0],inp=this;if(!f)return;
+ function no(t){msg(t,'err');inp.value=''}
+ if(f.size>20*1024*1024){no('File troppo grande (massimo 20 MB).');return}
+ if(!/^(application\/pdf|image\/)/.test(f.type||'')){no('Formato non valido: carica un PDF o una foto.');return}
+ if(!$('cli').value.trim()){no('Inserisci il nome dell’intestatario prima di caricare il file.');return}
+ if(!cur.id){cur.id='p'+Date.now();cur.num=nextNum()}
+ if(!AS){no('Il caricamento di file non è disponibile in questa vista.');return}
+ try{var r=await AS.upload(f);cur.att=(cur.att||[]).concat([{id:r.id,name:f.name,k:$('atk').value,ts:Date.now()}]);$('sv').click();msg('Allegato caricato.')}catch(e){console.error(e);no('Caricamento non riuscito. Riprova.')}inp.value=''};
+$('lq').oninput=function(){drawList()};
+$('bk').onclick=async function(){var d=null;try{d=await claude.use('downloads')}catch(e){console.error(e)}
+ if(!d){msg('Il download non è disponibile in questa vista: apri l’app dal link in una scheda normale del browser.','err');return}
+ var ct={};try{Object.keys(localStorage).forEach(function(k){var m=/^ct(\d{4})$/.exec(k);if(m)ct[m[1]]=JSON.parse(localStorage.getItem(k))})}catch(e){}
+ var o={app:'Studio',versione:1,creato:new Date().toISOString(),impostazioni:pack(),preventivi:Object.keys(store).map(function(k){return store[k]}),contabilita:ct};
+ try{await d.save({filename:'copia-studio-'+new Date().toISOString().slice(0,10)+'.json',data:new Blob([JSON.stringify(o,null,1)],{type:'application/json'})});msg('Copia di sicurezza scaricata.')}catch(e){console.error(e);msg('Download annullato o non riuscito. Riprova.','err')}};
+function openP(x){cur={id:x.id,num:x.num,st:x.st,sid:x.sid,sname:x.sname,att:(x.att||[]).slice()};
+ $('cli').value=x.cli||'';$('ctp').value=x.tp||'pf';$('cpi').value=x.cpi||'';$('cfi').value=(x.cfi||'').toUpperCase();$('cad').value=x.cad||'';$('csd').value=x.csd||'';$('rv').checked=!!x.rv;$('rvp').value=x.rvp||4;applyTp();$('ogg').value=x.ogg||'';$('dat').value=x.dat||'';$('sc').value=x.sc||0;$('cap').value=x.cap;$('ivp').value=x.ivp;$('iv').checked=!!x.iv;$('bo').checked=!!x.bo;$('vd').value=x.vd==null?30:x.vd;$('ncd').value=x.ncd||'';ON=(x.onr||[]).slice();ANT=Object.assign({},x.ant||{});drawON();
  $('items').innerHTML='';(x.rows||[]).forEach(function(r){addRow(r.d,r.q,r.p)});if(!(x.rows||[]).length)addRow('',1,'');setCur();calc();window.scrollTo(0,0)}
 function drawList(){var c=$('lst');c.innerHTML='';if(!list.length){c.innerHTML='<p class="note">Nessun preventivo salvato.</p>';return}
- list.forEach(function(x){var r=document.createElement('div');r.className='row';var t=document.createElement('span');t.textContent='n. '+x.num+' · '+(x.cli||'senza nome')+' · '+eur.format(x.tot||0)+' · '+STS[x.st||0]+(exp(x)?' · scaduto':'');
+ var q=($('lq')?$('lq').value:'').trim().toLowerCase();var L=list.filter(function(x){return !q||(String(x.num)+' '+(x.cli||'')+' '+STS[x.st||0]).toLowerCase().indexOf(q)>=0});if(!L.length){c.innerHTML='<p class="note">Nessun risultato.</p>';return}
+ L.forEach(function(x){var r=document.createElement('div');r.className='row';var t=document.createElement('span');t.textContent='n. '+x.num+' · '+(x.cli||'senza nome')+' · '+eur.format(x.tot||0)+' · '+STS[x.st||0]+(exp(x)?' · scaduto':'')+(((x.att||[]).length+(x.sid?1:0))?' · 📎'+((x.att||[]).length+(x.sid?1:0)):'');
  var b=document.createElement('button');b.className='btn';b.textContent='Apri';b.onclick=function(){openP(x)};r.appendChild(t);r.appendChild(b);c.appendChild(r)})}
 function applyTp(){var t=$('ctp').value;$('cll').textContent=t==='pf'?'Nome e cognome':(t==='di'?'Ditta individuale (titolare)':'Ragione sociale');$('cal').textContent=t==='so'?'Sede legale':'Indirizzo';$('wpi').style.display=t==='pf'?'none':'';$('wsd').style.display=t==='pf'?'none':'';vName();vCf(false)}
 $('ctp').onchange=applyTp;applyTp();refreshList();
 function key(d){return String(d||'').trim().toLowerCase()}
-function drawON(){var u=$('onl');u.innerHTML='';ON.forEach(function(t,i){var li=document.createElement('li');li.textContent=t+' ';var b=document.createElement('button');b.className='btn noprint';b.style.padding='0 8px';b.textContent='×';b.setAttribute('aria-label','Togli onere');b.onclick=function(){ON.splice(i,1);drawON();sug()};li.appendChild(b);u.appendChild(li)});
+function drawON(){var u=$('onl');u.innerHTML='';ON.forEach(function(t,i){var li=document.createElement('li');li.textContent=t+' ';
+ var a=document.createElement('input');a.type='text';a.inputMode='decimal';a.className='noprint';a.style.cssText='width:116px;margin:2px 6px';a.placeholder='€ anticipato';a.setAttribute('aria-label','Importo che il cliente ti anticipa per: '+t);if(ANT[t]>0)a.value=ANT[t].toFixed(2).replace('.',',');
+ a.oninput=function(){var v=parseFloat(a.value.replace(/\./g,'').replace(',','.'));if(v>0)ANT[t]=Math.round(v*100)/100;else delete ANT[t];calc()};li.appendChild(a);
+ var b=document.createElement('button');b.className='btn noprint';b.style.padding='0 8px';b.textContent='×';b.setAttribute('aria-label','Togli onere');b.onclick=function(){delete ANT[ON[i]];ON.splice(i,1);drawON();sug();calc()};li.appendChild(b);u.appendChild(li)});
  if(!ON.length){var e=document.createElement('li');e.className='note noprint';e.textContent='Nessun onere indicato';u.appendChild(e)}}
 function sug(){var c=$('ons');if(!c)return;c.innerHTML='';var seen={};
  document.querySelectorAll('.item .rd').forEach(function(i){var a=OM[key(i.value)];if(!a)return;a.forEach(function(t){if(ON.indexOf(t)>=0||seen[t])return;seen[t]=1;
@@ -386,7 +417,7 @@ theme(th);$('tm').onclick=function(){theme(document.documentElement.getAttribute
 $('msg').onclick=function(){msg('')};
 $('pr').onclick=function(){printDoc(false)};
 $('pp').onclick=function(){printDoc(true)};
-$('rs').onclick=function(){cur={};setCur();$('items').innerHTML='';['cli','ogg','cpi','cfi','cad','csd'].forEach(function(i){$(i).value=''});vName();vCf(false);$('sc').value=0;ON=[];drawON();$('dat').valueAsDate=new Date();addRow('',1,'')};
+$('rs').onclick=function(){cur={};setCur();$('items').innerHTML='';['cli','ogg','cpi','cfi','cad','csd'].forEach(function(i){$(i).value=''});vName();vCf(false);$('sc').value=0;ON=[];ANT={};drawON();$('dat').valueAsDate=new Date();addRow('',1,'')};
 $('dat').valueAsDate=new Date();drawL();addRow('',1,'');
 (async function(){try{
  var c=await claude.use('db'),u=await claude.use('user');if(!c||!u)return;
@@ -440,7 +471,7 @@ function render(){
  var l=$('c-ls');l.innerHTML='';
  if(!mm.length)l.appendChild(el('p','note','Nessun movimento in questo mese.'));
  mm.forEach(function(m){var r=el('div','mv');r.appendChild(el('div','d',ds(m)));
-  var c=el('div');c.appendChild(el('div',null,m.n||'—'));if(m.c)c.appendChild(el('div','c',m.c));r.appendChild(c);
+  var c=el('div');c.appendChild(el('div',null,m.n||'—'));var ct=(m.c||'')+(m.pv?(m.c?' · ':'')+'da preventivo '+m.pn:'');if(ct)c.appendChild(el('div','c',ct));r.appendChild(c);
   r.appendChild(el('div','a '+m.t,(m.t==='in'?'+':'−')+eur.format(m.a)));
   var a=el('div','act');var e=el('button','btn','Modifica'),d=el('button','btn','Elimina');
   e.onclick=function(){startEdit(m)};d.onclick=function(){if(confirm('Eliminare questo movimento?')){movs=movs.filter(function(x){return x.id!==m.id});if(edit===m.id)cancel();save();render()}};
@@ -460,10 +491,36 @@ $('c-ad').onclick=function(){
  if(!(a>0)){$('c-er').textContent='Inserisci un importo valido.';return}
  if(!d){$('c-er').textContent='Inserisci la data.';return}
  var o={t:$('c-mt2').value,d:d,a:Math.round(a*100)/100,c:getCat(),n:$('c-mn').value.trim(),ts:Date.now()};
- if(+d.slice(0,4)!==Y){Y=+d.slice(0,4);movs=[];}
- if(edit){var i=movs.findIndex(function(x){return x.id===edit});o.id=edit;if(i>=0)movs[i]=o;else movs.push(o)}else{o.id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);movs.push(o)}
+ if(+d.slice(0,4)!==Y){$('c-er').textContent='La data deve essere del '+Y+'. Per un altro anno cambia prima l’anno in alto.';return}
+ if(edit){var i=movs.findIndex(function(x){return x.id===edit});o.id=edit;if(i>=0){if(movs[i].pv){o.pv=movs[i].pv;o.pn=movs[i].pn;o.k=movs[i].k;o.man=1}movs[i]=o}else movs.push(o)}else{o.id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);movs.push(o)}
  M=mi(o);var wasY=Y;save();cancel();render()};
-$('c-ya').onchange=function(){var v=+$('c-ya').value;if(v>2000&&v<2100){Y=v;cancel();load()}};
+$('c-ya').onchange=function(){var v=+$('c-ya').value;if(v>2000&&v<2100&&v!==Y){Y=v;cancel();load()}};
+window.studioSync=function(o,x,prev){
+ if(!x)return '';var acc=(o.st||0)>=2,was=(prev||0)>=2;
+ function r2(v){return Math.round((v||0)*100)/100}
+ var P=o.num||'';
+ var it=[['in','in',r2(o.tot-(x.an||0)),'Onorari clienti','Preventivo '+P+' – '+(o.cli||'')],
+  ['cap','out',r2(x.ig),'Inarcassa','Inarcassa integrativo da versare – prev. '+P],
+  ['inps','out',r2(x.inps),'INPS','INPS da accantonare – prev. '+P],
+  ['imp','out',r2(x.imp),'Imposte','Imposta sostitutiva da accantonare – prev. '+P],
+  ['iva','out',r2(x.iva),'Imposte','IVA da versare – prev. '+P],
+  ['bol','out',r2(x.bo),'Imposte','Marca da bollo – prev. '+P]];
+ function years(){var ys=[Y];try{Object.keys(localStorage).forEach(function(k){var m=/^ct(\d{4})$/.exec(k);if(m&&+m[1]!==Y)ys.push(+m[1])})}catch(e){}return ys}
+ function onYear(y,fn){if(y===Y){var ch=fn(movs);if(ch){save();render()}return ch}
+  var a=[];try{a=JSON.parse(localStorage.getItem('ct'+y)||'[]')}catch(e){}
+  var ch2=fn(a);if(ch2){try{localStorage.setItem('ct'+y,JSON.stringify(a))}catch(e){}if(C&&UID)C.doc('data/users/'+UID+'/ct'+y).set({m:a}).catch(function(){})}return ch2}
+ if(acc&&!was){var n=new Date(),d=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'),cnt=0;
+  onYear(n.getFullYear(),function(a){it.forEach(function(e){if(!(e[2]>0))return;if(a.some(function(m){return m.pv===o.id&&m.k===e[0]}))return;
+   a.push({id:'a'+o.id+e[0],t:e[1],d:d,a:e[2],c:e[3],n:e[4],ts:Date.now(),pv:o.id,pn:P,k:e[0]});if(e[1]==='out')cnt++});return true});
+  return 'Inseriti in Contabilità: entrata '+eur.format(r2(o.tot-(x.an||0)))+' e '+cnt+' uscite (Inarcassa, INPS, imposte).'}
+ if(acc&&was){var up=0;years().forEach(function(y){onYear(y,function(a){var ch=false;
+  for(var i=a.length-1;i>=0;i--){var m=a[i];if(m.pv!==o.id||m.man)continue;var e=it.filter(function(z){return z[0]===m.k})[0];if(!e)continue;
+   if(!(e[2]>0)){a.splice(i,1);ch=true;up++}else if(m.a!==e[2]){m.a=e[2];m.n=e[4];ch=true;up++}}return ch})});
+  return up?'Importi aggiornati in Contabilità.':''}
+ if(!acc&&was){var rm=0;years().forEach(function(y){onYear(y,function(a){var ch=false;
+  for(var i=a.length-1;i>=0;i--){if(a[i].pv===o.id&&!a[i].man){a.splice(i,1);ch=true;rm++}}return ch})});
+  return rm?'Tolti dalla Contabilità i movimenti automatici.':''}
+ return ''};
 initCats();$('c-md').value=defDate();load();
 (async function(){try{var c=await claude.use('db'),u=await claude.use('user');if(!c||!u)return;var id=await u.id();if(!id)return;C=c;UID=id;load()}catch(e){}})();
 

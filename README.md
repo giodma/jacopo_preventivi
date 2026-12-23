@@ -35,7 +35,8 @@ git push -u origin main
 | Download del PDF | funziona (il browser scarica il file) |
 | Salvataggio dati | **solo nel browser di quel dispositivo** (localStorage) |
 | Sincronizzazione tra iPhone e PC | **non disponibile** |
-| Caricamento del proforma firmato | **non disponibile** |
+| Allegati (proforma firmato, fattura emessa, ricevute) | **non disponibili** |
+| Copia di sicurezza (file JSON) | funziona |
 
 Punti da tenere presenti:
 
