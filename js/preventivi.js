@@ -220,6 +220,8 @@
     ON.forEach(function (t) { if (ANT[t] > 0) an += ANT[t]; });
     var tot = b + ig + rv + iva + bo + an;
     LT = tot;
+    var mobTot = $('mob-tot');
+    if (mobTot) mobTot.textContent = eur.format(tot);
     sug();
     yr();
 
@@ -1322,6 +1324,8 @@
   $('pp').onclick = function () { return printDoc(true); };
   $('dp').onclick = function () { return dl(false); };
   $('dpf').onclick = function () { return dl(true); };
+  if ($('mob-sv')) $('mob-sv').onclick = function () { $('sv').click(); };
+  if ($('mob-pdf')) $('mob-pdf').onclick = function () { $('dp').click(); };
   $('rs').onclick = resetNew;
   $('lq').oninput = drawList;
   $('msg').onclick = function () { msg(''); };

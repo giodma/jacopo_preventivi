@@ -96,9 +96,11 @@ main {
   font-weight: 500;
 }
 
-.snav #tm2 {
+.snav .icon-btn {
   flex: 0 0 auto;
-  padding: 9px 12px;
+  padding: 9px 11px;
+  white-space: nowrap;
+  font-size: .85rem;
 }
 
 /* Tipografia e intestazione */
@@ -561,6 +563,172 @@ input.bad {
 
 #sec-cont .top input {
   width: 96px;
+}
+
+/* Barra rapida inferiore (visibile solo in modalità Smartphone) */
+.mob-bar {
+  display: none;
+}
+
+/* =========================================================
+   INTERFACCIA DESKTOP (rilevata automaticamente o forzata)
+   ========================================================= */
+:root[data-device="desktop"] main {
+  max-width: 1180px;
+  padding: 18px 28px 32px;
+}
+
+:root[data-device="desktop"] .snav {
+  padding: 10px 0;
+  margin-bottom: 14px;
+}
+
+:root[data-device="desktop"] .snav button[data-s] {
+  flex: 0 0 180px;
+}
+
+:root[data-device="desktop"] .snav #dev-btn {
+  margin-left: auto;
+}
+
+:root[data-device="desktop"] .desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+:root[data-device="desktop"] .desk-side {
+  position: sticky;
+  top: 66px;
+}
+
+:root[data-device="desktop"] .actions-card .bar .btn {
+  flex: 1;
+}
+
+:root[data-device="desktop"] #sec-cont .mon {
+  grid-template-columns: repeat(12, 1fr);
+}
+
+:root[data-device="desktop"] .cont-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+:root[data-device="desktop"] .cont-side {
+  position: sticky;
+  top: 66px;
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    border-color: var(--ink);
+  }
+  .btn.p:hover {
+    opacity: .9;
+  }
+  .chip button:hover {
+    background: rgba(0, 0, 0, .06);
+  }
+  :root[data-theme="dark"] .chip button:hover {
+    background: rgba(255, 255, 255, .08);
+  }
+}
+
+/* =========================================================
+   INTERFACCIA SMARTPHONE (rilevata automaticamente o forzata)
+   ========================================================= */
+:root[data-device="mobile"] main {
+  max-width: 640px;
+  padding: 12px 12px 24px;
+}
+
+:root[data-device="mobile"] #sec-prev {
+  padding-bottom: 78px;
+}
+
+:root[data-device="mobile"] input,
+:root[data-device="mobile"] select,
+:root[data-device="mobile"] textarea {
+  font-size: 16px;
+  min-height: 44px;
+}
+
+:root[data-device="mobile"] .btn {
+  min-height: 42px;
+  padding: 9px 14px;
+}
+
+:root[data-device="mobile"] .btn.sm {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+:root[data-device="mobile"] .snav button {
+  min-height: 44px;
+}
+
+:root[data-device="mobile"] .chip button {
+  padding: 8px 12px;
+}
+
+:root[data-device="mobile"] .mob-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, .08);
+}
+
+:root[data-device="mobile"] .mob-tot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+:root[data-device="mobile"] .mob-tot-lbl {
+  font-size: .72rem;
+  color: var(--mute);
+}
+
+:root[data-device="mobile"] .mob-tot strong {
+  font-size: 1.05rem;
+  color: var(--ok);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-device="mobile"] .toast {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 520px) {
+  :root[data-device="mobile"] .g2 {
+    grid-template-columns: 1fr;
+  }
+
+  :root[data-device="mobile"] .item {
+    grid-template-columns: 76px 1fr;
+  }
+
+  :root[data-device="mobile"] .item .tot {
+    grid-column: 1 / -1;
+    padding: 4px 0 0;
+    border-top: 1px dashed var(--line);
+  }
 }
 
 /* Stampa */

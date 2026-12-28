@@ -19,7 +19,8 @@
   <nav class="snav noprint">
     <button data-s="preventivi" class="on">Preventivi</button>
     <button data-s="contabilita">Contabilità</button>
-    <button id="tm2" aria-label="Cambia visione notturna o diurna">◐</button>
+    <button id="dev-btn" class="icon-btn" title="Modalità interfaccia (Auto / Smartphone / Desktop)" aria-label="Cambia modalità interfaccia"></button>
+    <button id="tm2" class="icon-btn" aria-label="Cambia visione notturna o diurna">◐</button>
   </nav>
 
   <!-- SEZIONE PREVENTIVI -->
@@ -32,147 +33,221 @@
     <h1 id="ttl">Preventivo</h1>
     <p class="sub noprint" id="st">Solo su questo dispositivo</p>
 
-    <div class="card g2">
-      <div class="w noprint">
-        <label for="ctp">Intestatario</label>
-        <select id="ctp">
-          <option value="pf">Persona fisica</option>
-          <option value="di">Ditta individuale</option>
-          <option value="so">Società</option>
-        </select>
-      </div>
-      <div>
-        <label for="cli" id="cll">Nome e cognome</label>
-        <input id="cli" autocomplete="name" aria-describedby="clih">
-        <div class="hint" id="clih" role="alert"></div>
-      </div>
-      <div>
-        <label for="dat">Data</label>
-        <input id="dat" type="date">
-      </div>
-      <div id="wpi">
-        <label for="cpi">Partita IVA</label>
-        <input id="cpi" inputmode="numeric">
-      </div>
-      <div>
-        <label for="cfi">Codice fiscale</label>
-        <input id="cfi" autocomplete="off" spellcheck="false" aria-describedby="cfih">
-        <div class="hint" id="cfih" role="alert"></div>
-      </div>
-      <div class="w">
-        <label for="cad" id="cal">Indirizzo</label>
-        <input id="cad">
-      </div>
-      <div id="wsd" class="w">
-        <label for="csd">Codice destinatario (SDI) o PEC</label>
-        <input id="csd">
-      </div>
-      <div class="w">
-        <label for="ogg">Oggetto</label>
-        <input id="ogg" placeholder="Es. Apertura attività in via…">
-      </div>
-    </div>
+    <div class="desk-grid">
+      <!-- Colonna principale -->
+      <div class="desk-main">
+        <div class="card g2">
+          <div class="w noprint">
+            <label for="ctp">Intestatario</label>
+            <select id="ctp">
+              <option value="pf">Persona fisica</option>
+              <option value="di">Ditta individuale</option>
+              <option value="so">Società</option>
+            </select>
+          </div>
+          <div>
+            <label for="cli" id="cll">Nome e cognome</label>
+            <input id="cli" autocomplete="name" aria-describedby="clih">
+            <div class="hint" id="clih" role="alert"></div>
+          </div>
+          <div>
+            <label for="dat">Data</label>
+            <input id="dat" type="date">
+          </div>
+          <div id="wpi">
+            <label for="cpi">Partita IVA</label>
+            <input id="cpi" inputmode="numeric">
+          </div>
+          <div>
+            <label for="cfi">Codice fiscale</label>
+            <input id="cfi" autocomplete="off" spellcheck="false" aria-describedby="cfih">
+            <div class="hint" id="cfih" role="alert"></div>
+          </div>
+          <div class="w">
+            <label for="cad" id="cal">Indirizzo</label>
+            <input id="cad">
+          </div>
+          <div id="wsd" class="w">
+            <label for="csd">Codice destinatario (SDI) o PEC</label>
+            <input id="csd">
+          </div>
+          <div class="w">
+            <label for="ogg">Oggetto</label>
+            <input id="ogg" placeholder="Es. Apertura attività in via…">
+          </div>
+        </div>
 
-    <div class="card noprint">
-      <label>Il tuo listino: tocca una voce per aggiungerla</label>
-      <div class="chips" id="chips"></div>
-    </div>
+        <div class="card noprint">
+          <label>Il tuo listino: tocca una voce per aggiungerla</label>
+          <div class="chips" id="chips"></div>
+        </div>
 
-    <div class="card">
-      <div id="items"></div>
-      <div class="bar noprint" style="margin-top:8px">
-        <button class="btn p" id="add">Aggiungi voce</button>
-      </div>
-    </div>
+        <div class="card">
+          <div id="items"></div>
+          <div class="bar noprint" style="margin-top:8px">
+            <button class="btn p" id="add">Aggiungi voce</button>
+          </div>
+        </div>
 
-    <div class="card">
-      <h2>Validità, oneri e condizioni</h2>
-      <div class="opt noprint">
-        <label for="vd">Validità del preventivo (giorni)</label>
-        <input id="vd" type="number" min="0" value="30">
-      </div>
-      <label>Oneri esclusi dal compenso</label>
-      <ul id="onl"></ul>
-      <p class="note noprint">Se il cliente ti anticipa la somma per pagare un onere, scrivi l’importo accanto alla voce: viene trattato come anticipazione in nome e per conto del cliente (art. 15, c. 1, n. 3, D.P.R. 633/1972), esclusa dal compenso e dalla base imponibile, quindi senza IVA, Inarcassa, INPS e imposta. Vanno documentate con le ricevute; in fattura elettronica si indica la natura N1. Per i dettagli confermati col commercialista.</p>
-      <div class="chips noprint" id="ons"></div>
-      <div class="opt noprint" style="margin-top:8px">
-        <input id="onn" style="width:100%" placeholder="Es. Diritti di segreteria comunali">
-        <button class="btn" id="ona">Aggiungi</button>
-      </div>
-      <button class="btn noprint" id="onr">Ricorda per le prestazioni di questo preventivo</button>
-      <label for="ncd" style="margin-top:12px">Note e condizioni</label>
-      <textarea id="ncd" rows="4" placeholder="Es. Tempi, cosa è incluso, modalità di pagamento"></textarea>
-    </div>
+        <div class="card">
+          <h2>Validità, oneri e condizioni</h2>
+          <div class="opt noprint">
+            <label for="vd">Validità del preventivo (giorni)</label>
+            <input id="vd" type="number" min="0" value="30">
+          </div>
+          <label>Oneri esclusi dal compenso</label>
+          <ul id="onl"></ul>
+          <p class="note noprint">Se il cliente ti anticipa la somma per pagare un onere, scrivi l’importo accanto alla voce: viene trattato come anticipazione in nome e per conto del cliente (art. 15, c. 1, n. 3, D.P.R. 633/1972), esclusa dal compenso e dalla base imponibile, quindi senza IVA, Inarcassa, INPS e imposta. Vanno documentate con le ricevute; in fattura elettronica si indica la natura N1. Per i dettagli confermati col commercialista.</p>
+          <div class="chips noprint" id="ons"></div>
+          <div class="opt noprint" style="margin-top:8px">
+            <input id="onn" style="width:100%" placeholder="Es. Diritti di segreteria comunali">
+            <button class="btn" id="ona">Aggiungi</button>
+          </div>
+          <button class="btn noprint" id="onr">Ricorda per le prestazioni di questo preventivo</button>
+          <label for="ncd" style="margin-top:12px">Note e condizioni</label>
+          <textarea id="ncd" rows="4" placeholder="Es. Tempi, cosa è incluso, modalità di pagamento"></textarea>
+        </div>
 
-    <div class="card">
-      <h2>Fattura per il cliente</h2>
-      <div class="opt noprint">
-        <label for="sc">Sconto %</label>
-        <input id="sc" type="number" min="0" max="100" value="0">
-      </div>
-      <div class="opt noprint">
-        <label for="cap">Contributo integrativo Inarcassa %</label>
-        <input id="cap" type="number" step="any" value="4">
-      </div>
-      <div class="opt noprint">
-        <input id="rv" type="checkbox">
-        <label for="rv">Rivalsa INPS</label>
-        <input id="rvp" type="number" step="any" value="4">
-        <span>%</span>
-      </div>
-      <div class="opt noprint">
-        <input id="iv" type="checkbox">
-        <label for="iv">Aggiungi IVA</label>
-        <input id="ivp" type="number" step="any" value="22">
-        <span>%</span>
-      </div>
-      <div class="opt noprint">
-        <input id="bo" type="checkbox" checked>
-        <label for="bo">Marca da bollo € 2 (fattura senza IVA oltre € 77,47)</label>
-      </div>
-      <p class="note noprint" id="bo-hint" hidden>Bollo non applicato: dovuto solo per importi esenti/forfettari superiori a € 77,47.</p>
-      <div id="sum" style="margin-top:10px"></div>
-      <p class="note" id="regn">Operazione senza IVA, in regime forfettario.</p>
-    </div>
+        <div class="card noprint">
+          <h2>Dati dello studio</h2>
+          <p class="note" style="margin:0 0 8px">Compaiono in testa al PDF.</p>
+          <div class="g2">
+            <div><label for="sn">Nome</label><input id="sn" value="Jacopo Sforza"></div>
+            <div><label for="sq">Qualifica</label><input id="sq" value="Architetto · Roma"></div>
+            <div><label for="sp">Partita IVA</label><input id="sp" inputmode="numeric"></div>
+            <div><label for="sb">IBAN</label><input id="sb"></div>
+          </div>
+        </div>
 
-    <div class="card noprint">
-      <h2>I miei conti su questa fattura</h2>
-      <div class="opt">
-        <label for="cassa">Cassa previdenziale</label>
-        <select id="cassa">
-          <option value="inps">INPS Gestione Separata (24%)</option>
-          <option value="inarcassa">Inarcassa soggettivo (14,5%)</option>
-          <option value="custom">Personalizzata</option>
-        </select>
+        <div class="card noprint">
+          <h2>Preventivi salvati</h2>
+          <input id="lq" type="search" placeholder="Cerca per cliente, numero o stato" style="width:100%;margin-bottom:8px">
+          <div id="lst"><p class="note">Nessun preventivo salvato.</p></div>
+          <div class="bar" style="margin-top:10px">
+            <button class="btn" id="bk">Scarica copia di sicurezza</button>
+            <button class="btn" id="bk-imp">Ripristina copia (JSON)</button>
+            <input id="bk-file" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="note" id="sync-note"></p>
+        </div>
       </div>
-      <div class="opt">
-        <label for="cf">Coefficiente di redditività %</label>
-        <input id="cf" type="number" step="any" value="78">
-      </div>
-      <div class="opt">
-        <label for="imp">Imposta sostitutiva %</label>
-        <input id="imp" type="number" step="any" value="5">
-      </div>
-      <div class="opt">
-        <label for="inps">Aliquota previdenziale %</label>
-        <input id="inps" type="number" step="any" value="24">
-      </div>
-      <div class="opt">
-        <input id="ded" type="checkbox">
-        <label for="ded">Deduci i contributi previdenziali prima dell’imposta</label>
-      </div>
-      <div id="mine" style="margin-top:10px"></div>
-      <p class="note">Stima indicativa: non sostituisce il parere del tuo commercialista. Il contributo integrativo Inarcassa non è un tuo ricavo, lo versi alla cassa. La rivalsa INPS invece è un tuo ricavo: entra nel compenso e nelle tasse. Nota: in regime forfettario il bollo riaddebitato al cliente concorre ai ricavi (Risposta AdE n. 428/2022).</p>
-    </div>
 
-    <div class="card noprint">
-      <h2>Dati dello studio</h2>
-      <p class="note" style="margin:0 0 8px">Compaiono in testa al PDF.</p>
-      <div class="g2">
-        <div><label for="sn">Nome</label><input id="sn" value="Jacopo Sforza"></div>
-        <div><label for="sq">Qualifica</label><input id="sq" value="Architetto · Roma"></div>
-        <div><label for="sp">Partita IVA</label><input id="sp" inputmode="numeric"></div>
-        <div><label for="sb">IBAN</label><input id="sb"></div>
+      <!-- Colonna laterale (sticky su desktop) -->
+      <div class="desk-side">
+        <div class="card">
+          <h2>Fattura per il cliente</h2>
+          <div class="opt noprint">
+            <label for="sc">Sconto %</label>
+            <input id="sc" type="number" min="0" max="100" value="0">
+          </div>
+          <div class="opt noprint">
+            <label for="cap">Contributo integrativo Inarcassa %</label>
+            <input id="cap" type="number" step="any" value="4">
+          </div>
+          <div class="opt noprint">
+            <input id="rv" type="checkbox">
+            <label for="rv">Rivalsa INPS</label>
+            <input id="rvp" type="number" step="any" value="4">
+            <span>%</span>
+          </div>
+          <div class="opt noprint">
+            <input id="iv" type="checkbox">
+            <label for="iv">Aggiungi IVA</label>
+            <input id="ivp" type="number" step="any" value="22">
+            <span>%</span>
+          </div>
+          <div class="opt noprint">
+            <input id="bo" type="checkbox" checked>
+            <label for="bo">Marca da bollo € 2 (fattura senza IVA oltre € 77,47)</label>
+          </div>
+          <p class="note noprint" id="bo-hint" hidden>Bollo non applicato: dovuto solo per importi esenti/forfettari superiori a € 77,47.</p>
+          <div id="sum" style="margin-top:10px"></div>
+          <p class="note" id="regn">Operazione senza IVA, in regime forfettario.</p>
+        </div>
+
+        <div class="card noprint actions-card">
+          <div class="bar">
+            <button class="btn p" id="sv">Salva preventivo</button>
+            <button class="btn" id="rs">Nuovo preventivo</button>
+          </div>
+          <div class="bar" style="margin-top:8px">
+            <button class="btn" id="dp">Scarica preventivo (PDF)</button>
+            <button class="btn" id="dpf">Scarica proforma (PDF)</button>
+          </div>
+          <div class="bar" style="margin-top:8px">
+            <button class="btn" id="pr">Stampa preventivo</button>
+            <button class="btn" id="pp">Stampa proforma</button>
+          </div>
+        </div>
+
+        <div class="card noprint" id="fb" style="display:none"></div>
+
+        <div class="card noprint">
+          <h2>Stato e documenti</h2>
+          <div class="opt">
+            <label for="stt">Stato</label>
+            <select id="stt"></select>
+          </div>
+          <p class="note">Quando imposti «Saldato» o «Fattura consegnata» e salvi, il preventivo va in automatico in Contabilità (principio di cassa): entrata dell’incasso e uscite per Inarcassa, contributi previdenziali e imposte.</p>
+          <div id="att-box">
+            <label for="fl" style="margin-top:10px">Proforma firmato dal cliente</label>
+            <input id="fl" type="file" accept="application/pdf,image/*">
+            <p class="note" id="fln"></p>
+            <label for="atf" style="margin-top:12px">Altri allegati: fattura emessa, ricevute degli oneri anticipati…</label>
+            <div class="opt">
+              <label for="atk">Tipo</label>
+              <select id="atk">
+                <option>Fattura emessa</option>
+                <option>Ricevuta onere anticipato</option>
+                <option>Altro</option>
+              </select>
+            </div>
+            <input id="atf" type="file" accept="application/pdf,image/*">
+            <ul id="atl" class="note" style="padding-left:18px"></ul>
+          </div>
+        </div>
+
+        <div class="card noprint">
+          <h2>I miei conti su questa fattura</h2>
+          <div class="opt">
+            <label for="cassa">Cassa previdenziale</label>
+            <select id="cassa">
+              <option value="inps">INPS Gestione Separata (24%)</option>
+              <option value="inarcassa">Inarcassa soggettivo (14,5%)</option>
+              <option value="custom">Personalizzata</option>
+            </select>
+          </div>
+          <div class="opt">
+            <label for="cf">Coefficiente di redditività %</label>
+            <input id="cf" type="number" step="any" value="78">
+          </div>
+          <div class="opt">
+            <label for="imp">Imposta sostitutiva %</label>
+            <input id="imp" type="number" step="any" value="5">
+          </div>
+          <div class="opt">
+            <label for="inps">Aliquota previdenziale %</label>
+            <input id="inps" type="number" step="any" value="24">
+          </div>
+          <div class="opt">
+            <input id="ded" type="checkbox">
+            <label for="ded">Deduci i contributi previdenziali prima dell’imposta</label>
+          </div>
+          <div id="mine" style="margin-top:10px"></div>
+          <p class="note">Stima indicativa: non sostituisce il parere del tuo commercialista. Il contributo integrativo Inarcassa non è un tuo ricavo, lo versi alla cassa. La rivalsa INPS invece è un tuo ricavo: entra nel compenso e nelle tasse. Nota: in regime forfettario il bollo riaddebitato al cliente concorre ai ricavi (Risposta AdE n. 428/2022).</p>
+        </div>
+
+        <div class="card noprint">
+          <h2>Riepilogo dell’anno</h2>
+          <div class="opt">
+            <label for="ry">Anno</label>
+            <input id="ry" type="number" style="width:96px">
+          </div>
+          <div id="ryr"></div>
+          <p class="note">Conta come incassato ciò che segni “Saldato” o “Fattura consegnata”, nell’anno del numero del preventivo. Stima indicativa, da verificare con il commercialista.</p>
+        </div>
+
+        <p class="note noprint">Versione app: 2.1 (interfaccia adattiva Smartphone / Desktop)</p>
       </div>
     </div>
 
@@ -182,67 +257,14 @@
       <p>Data: ________________</p>
     </div>
 
-    <div class="card noprint">
-      <h2>Stato e documenti</h2>
-      <div class="opt">
-        <label for="stt">Stato</label>
-        <select id="stt"></select>
+    <!-- Barra rapida fissa in basso (visibile solo in modalità Smartphone) -->
+    <div class="mob-bar noprint" id="mob-bar" aria-label="Azioni rapide preventivo">
+      <div class="mob-tot">
+        <span class="mob-tot-lbl">Totale cliente</span>
+        <strong id="mob-tot">€ 0,00</strong>
       </div>
-      <p class="note">Quando imposti «Saldato» o «Fattura consegnata» e salvi, il preventivo va in automatico in Contabilità (principio di cassa): entrata dell’incasso e uscite per Inarcassa, contributi previdenziali e imposte.</p>
-      <div id="att-box">
-        <label for="fl" style="margin-top:10px">Proforma firmato dal cliente</label>
-        <input id="fl" type="file" accept="application/pdf,image/*">
-        <p class="note" id="fln"></p>
-        <label for="atf" style="margin-top:12px">Altri allegati: fattura emessa, ricevute degli oneri anticipati…</label>
-        <div class="opt">
-          <label for="atk">Tipo</label>
-          <select id="atk">
-            <option>Fattura emessa</option>
-            <option>Ricevuta onere anticipato</option>
-            <option>Altro</option>
-          </select>
-        </div>
-        <input id="atf" type="file" accept="application/pdf,image/*">
-        <ul id="atl" class="note" style="padding-left:18px"></ul>
-      </div>
-    </div>
-
-    <p class="note noprint">Versione app: 2.0 (modulare, PWA offline, backup ripristinabile)</p>
-
-    <div class="bar noprint">
-      <button class="btn p" id="sv">Salva preventivo</button>
-      <button class="btn" id="pp">Stampa proforma</button>
-      <button class="btn" id="pr">Stampa preventivo</button>
-      <button class="btn" id="rs">Nuovo preventivo</button>
-    </div>
-    <div class="bar noprint" style="margin-top:8px">
-      <button class="btn" id="dp">Scarica preventivo (PDF)</button>
-      <button class="btn" id="dpf">Scarica proforma (PDF)</button>
-    </div>
-
-    <div class="toast noprint" id="msg" role="status" aria-live="polite"></div>
-    <div class="card noprint" id="fb" style="display:none"></div>
-
-    <div class="card noprint" style="margin-top:12px">
-      <h2>Riepilogo dell’anno</h2>
-      <div class="opt">
-        <label for="ry">Anno</label>
-        <input id="ry" type="number" style="width:96px">
-      </div>
-      <div id="ryr"></div>
-      <p class="note">Conta come incassato ciò che segni “Saldato” o “Fattura consegnata”, nell’anno del numero del preventivo. Stima indicativa, da verificare con il commercialista.</p>
-    </div>
-
-    <div class="card noprint" style="margin-top:12px">
-      <h2>Preventivi salvati</h2>
-      <input id="lq" type="search" placeholder="Cerca per cliente, numero o stato" style="width:100%;margin-bottom:8px">
-      <div id="lst"><p class="note">Nessun preventivo salvato.</p></div>
-      <div class="bar" style="margin-top:10px">
-        <button class="btn" id="bk">Scarica copia di sicurezza</button>
-        <button class="btn" id="bk-imp">Ripristina copia (JSON)</button>
-        <input id="bk-file" type="file" accept="application/json,.json" hidden>
-      </div>
-      <p class="note" id="sync-note"></p>
+      <button class="btn" id="mob-pdf">PDF</button>
+      <button class="btn p" id="mob-sv">Salva</button>
     </div>
   </section>
 
@@ -263,52 +285,62 @@
       </div>
     </div>
     <div class="mon" id="c-mon"></div>
-    <div class="card">
-      <h2 id="c-mt"></h2>
-      <div id="c-tt"></div>
-      <div id="c-ls" style="margin-top:8px"></div>
-    </div>
-    <div class="card" id="c-fm">
-      <h2 id="c-ft">Nuovo movimento</h2>
-      <div class="g2">
-        <div>
-          <label for="c-mt2">Tipo</label>
-          <select id="c-mt2" style="width:100%">
-            <option value="in">Entrata</option>
-            <option value="out">Uscita</option>
-          </select>
+
+    <div class="cont-grid">
+      <div class="cont-main">
+        <div class="card">
+          <h2 id="c-mt"></h2>
+          <div id="c-tt"></div>
+          <div id="c-ls" style="margin-top:8px"></div>
         </div>
-        <div>
-          <label for="c-md">Data</label>
-          <input id="c-md" type="date">
-        </div>
-        <div>
-          <label for="c-ma">Importo (€)</label>
-          <input id="c-ma" inputmode="decimal" placeholder="0,00">
-        </div>
-        <div>
-          <label for="c-mc">Categoria</label>
-          <select id="c-mc" style="width:100%"></select>
-          <input id="c-mx" placeholder="Scrivi la categoria" style="display:none;margin-top:6px">
-        </div>
-        <div class="w">
-          <label for="c-mn">A cosa corrisponde</label>
-          <input id="c-mn" placeholder="Es. Abbonamento Adobe, acconto cliente Rossi…">
+        <div class="card" id="c-fm">
+          <h2 id="c-ft">Nuovo movimento</h2>
+          <div class="g2">
+            <div>
+              <label for="c-mt2">Tipo</label>
+              <select id="c-mt2" style="width:100%">
+                <option value="in">Entrata</option>
+                <option value="out">Uscita</option>
+              </select>
+            </div>
+            <div>
+              <label for="c-md">Data</label>
+              <input id="c-md" type="date">
+            </div>
+            <div>
+              <label for="c-ma">Importo (€)</label>
+              <input id="c-ma" inputmode="decimal" placeholder="0,00">
+            </div>
+            <div>
+              <label for="c-mc">Categoria</label>
+              <select id="c-mc" style="width:100%"></select>
+              <input id="c-mx" placeholder="Scrivi la categoria" style="display:none;margin-top:6px">
+            </div>
+            <div class="w">
+              <label for="c-mn">A cosa corrisponde</label>
+              <input id="c-mn" placeholder="Es. Abbonamento Adobe, acconto cliente Rossi…">
+            </div>
+          </div>
+          <div class="bar" style="margin-top:10px">
+            <button class="btn p" id="c-ad">Aggiungi</button>
+            <button class="btn" id="c-ca" style="display:none">Annulla</button>
+          </div>
+          <p class="note err" id="c-er"></p>
         </div>
       </div>
-      <div class="bar" style="margin-top:10px">
-        <button class="btn p" id="c-ad">Aggiungi</button>
-        <button class="btn" id="c-ca" style="display:none">Annulla</button>
+
+      <div class="cont-side">
+        <div class="card">
+          <h2>Riepilogo dell’anno</h2>
+          <div style="overflow-x:auto"><table id="c-yt"></table></div>
+          <p class="note">Entrate e uscite per mese, come inserite. Stima indicativa: per le tasse fa fede il tuo commercialista.</p>
+        </div>
       </div>
-      <p class="note err" id="c-er"></p>
-    </div>
-    <div class="card">
-      <h2>Riepilogo dell’anno</h2>
-      <div style="overflow-x:auto"><table id="c-yt"></table></div>
-      <p class="note">Entrate e uscite per mese, come inserite. Stima indicativa: per le tasse fa fede il tuo commercialista.</p>
     </div>
   </section>
 </main>
+
+<div class="toast noprint" id="msg" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="js/utils.js"></script>

@@ -1,7 +1,75 @@
-/* Navigazione tra sezioni, tema chiaro/scuro e registrazione Service Worker */
+/* Navigazione tra sezioni, rilevamento Smartphone/Desktop e registrazione Service Worker */
 (function () {
-  var $ = window.StudioUtils.$;
+  var U = window.StudioUtils;
+  var $ = U.$;
 
+  /* ---------------------------------------------------------
+     Rilevamento dispositivo (Smartphone vs Desktop) + Override
+     --------------------------------------------------------- */
+  var mqWide = window.matchMedia('(min-width: 960px)');
+  var mqFine = window.matchMedia('(pointer: fine)');
+  var devPref = 'auto';
+  try {
+    var saved = localStorage.getItem('deviceMode');
+    if (saved === 'mobile' || saved === 'desktop' || saved === 'auto') devPref = saved;
+  } catch (e) {}
+
+  function detectDevice() {
+    /* Desktop se schermo largo (>= 960px) oppure puntatore fine su viewport medio-largo (>= 820px) */
+    if (mqWide.matches) return 'desktop';
+    if (mqFine.matches && window.innerWidth >= 820) return 'desktop';
+    return 'mobile';
+  }
+
+  function applyDevice(notify) {
+    var effective = devPref === 'auto' ? detectDevice() : devPref;
+    document.documentElement.setAttribute('data-device', effective);
+    document.documentElement.setAttribute('data-device-pref', devPref);
+
+    var btn = $('dev-btn');
+    if (btn) {
+      if (devPref === 'auto') {
+        btn.textContent = (effective === 'desktop' ? '🖥' : '📱') + ' Auto';
+        btn.title = 'Vista automatica (' + (effective === 'desktop' ? 'Desktop' : 'Smartphone') + '). Tocca per cambiare.';
+      } else if (devPref === 'desktop') {
+        btn.textContent = '🖥 Desktop';
+        btn.title = 'Vista Desktop forzata. Tocca per cambiare.';
+      } else {
+        btn.textContent = '📱 Mobile';
+        btn.title = 'Vista Smartphone forzata. Tocca per cambiare.';
+      }
+    }
+
+    if (notify) {
+      var label = devPref === 'auto'
+        ? 'Vista automatica (' + (effective === 'desktop' ? 'Desktop' : 'Smartphone') + ')'
+        : (devPref === 'desktop' ? 'Vista Desktop attivata' : 'Vista Smartphone attivata');
+      U.msg(label + '.');
+    }
+  }
+
+  var devBtn = $('dev-btn');
+  if (devBtn) {
+    devBtn.onclick = function () {
+      var order = ['auto', 'desktop', 'mobile'];
+      devPref = order[(order.indexOf(devPref) + 1) % order.length];
+      try { localStorage.setItem('deviceMode', devPref); } catch (e) {}
+      applyDevice(true);
+    };
+  }
+
+  if (mqWide.addEventListener) {
+    mqWide.addEventListener('change', function () { applyDevice(false); });
+    mqFine.addEventListener('change', function () { applyDevice(false); });
+  }
+  window.addEventListener('resize', function () {
+    if (devPref === 'auto') applyDevice(false);
+  });
+  applyDevice(false);
+
+  /* ---------------------------------------------------------
+     Navigazione tra sezioni (Preventivi / Contabilità)
+     --------------------------------------------------------- */
   function show(section) {
     if (section !== 'contabilita') section = 'preventivi';
     $('sec-prev').hidden = section !== 'preventivi';

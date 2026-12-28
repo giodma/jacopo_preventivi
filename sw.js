@@ -1,5 +1,5 @@
 /* Service Worker per funzionamento offline su GitHub Pages */
-var CACHE_NAME = 'studio-app-v1';
+var CACHE_NAME = 'studio-app-v2';
 var ASSETS = [
   './',
   './index.html',
