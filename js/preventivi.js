@@ -29,7 +29,7 @@
   };
 
   var STS = ['Bozza', 'Proforma inviato', 'Firmato', 'Saldato', 'Fattura consegnata'];
-  var PREF_FIELDS = ['cap', 'ivp', 'imp', 'cf', 'inps', 'cassa', 'rvp', 'sn', 'sq', 'sp', 'sb'];
+  var PREF_FIELDS = ['cap', 'ivp', 'imp', 'cf', 'inps', 'cassa', 'rvp', 'sn', 'sq', 'sp', 'sb', 'so'];
   var DEFAULT_PREF_FIELDS = ['vd', 'ncd'];
 
   var lis = DEF.map(function (v) { return [v[0], v[1]]; });
@@ -51,6 +51,14 @@
   function cassaInfo() {
     var k = ($('cassa') && $('cassa').value) || 'inps';
     return CASSA_META[k] || CASSA_META.inps;
+  }
+
+  function ordineText() {
+    var v = ($('so') ? $('so').value : '').trim();
+    if (!v) return '';
+    if (/^ordine/i.test(v)) return v;
+    var prefix = 'Ordine degli Architetti P.P.C. di Roma e Provincia';
+    return /^(n\.?|num\.?|iscriz)/i.test(v) ? prefix + ' · ' + v : prefix + ' · n. ' + v;
   }
 
   function N(id) {
@@ -91,7 +99,7 @@
       v: 3,
       items: lis.map(function (v) { return { n: v[0], p: v[1] }; }),
       iv: $('iv').checked,
-      bo: $('bo').checked,
+      bo: true,
       ded: $('ded').checked,
       rv: $('rv').checked,
       vd: defVd,
@@ -126,7 +134,7 @@
       defNcd = p.ncd;
       if (!cur.id) $('ncd').value = p.ncd;
     }
-    ['iv', 'bo', 'ded', 'rv'].forEach(function (k) {
+    ['iv', 'ded', 'rv'].forEach(function (k) {
       if (typeof p[k] === 'boolean' && $(k)) $(k).checked = p[k];
     });
     drawL();
@@ -207,13 +215,17 @@
     var ivaOn = $('iv').checked;
     var iva = ivaOn ? (b + ig + rv) * N('ivp') / 100 : 0;
 
-    /* Marca da bollo € 2 dovuta solo senza IVA e per importo esente > € 77,47 */
+    /* Marca da bollo € 2 applicata automaticamente senza IVA oltre € 77,47 */
     var bolloBase = b + ig + rv;
-    var boChecked = !ivaOn && $('bo').checked;
-    var bo = (boChecked && bolloBase > 77.47) ? 2 : 0;
+    var bo = (!ivaOn && bolloBase > 77.47) ? 2 : 0;
     var boHint = $('bo-hint');
     if (boHint) {
-      boHint.hidden = !(boChecked && bolloBase > 0 && bolloBase <= 77.47);
+      boHint.hidden = ivaOn;
+      if (!ivaOn) {
+        boHint.textContent = bo
+          ? 'Marca da bollo € 2,00 applicata automaticamente (importo senza IVA oltre € 77,47).'
+          : 'Marca da bollo € 2,00 non dovuta: si applica in automatico oltre € 77,47 (senza IVA).';
+      }
     }
 
     var an = 0;
@@ -320,7 +332,7 @@
       cap: N('cap'),
       ivp: N('ivp'),
       iv: $('iv').checked,
-      bo: $('bo').checked,
+      bo: !!(window.LX && window.LX.bo > 0),
       st: +$('stt').value,
       sid: cur.sid || '',
       sname: cur.sname || '',
@@ -470,28 +482,43 @@
     if (st) st.textContent = '';
   }
 
-  function fallback(pf, html) {
+  function openPdfForPrint(pf, logoSrc) {
+    var bl = window.jspdf ? pdfBlob(pf, logoSrc) : null;
+    if (!bl) return false;
+    var u = URL.createObjectURL(bl);
+    var win = window.open(u, '_blank');
+    if (!win) {
+      URL.revokeObjectURL(u);
+      return false;
+    }
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    return true;
+  }
+
+  function fallback(pf, html, logoSrc) {
     var fb = $('fb');
     fb.innerHTML = '';
     fb.style.display = 'block';
     var h = document.createElement('h2');
-    h.textContent = 'La stampa non è partita';
+    h.textContent = 'Stampa via Wi-Fi / AirPrint';
     fb.appendChild(h);
     var p = document.createElement('p');
     p.className = 'note';
-    p.textContent = 'Il browser non permette di stampare da questa vista. Apri la versione stampabile in una nuova scheda e stampa da lì, oppure scarica il PDF.';
+    p.textContent = 'Apri il PDF in una nuova scheda e tocca Condividi → Stampa (AirPrint / stampante Wi-Fi), oppure scarica il PDF.';
     fb.appendChild(p);
     var bar = document.createElement('div');
     bar.className = 'bar';
     var b1 = document.createElement('button');
     b1.className = 'btn p';
-    b1.textContent = 'Apri in una nuova scheda';
+    b1.textContent = 'Apri PDF per stampare';
     b1.onclick = guard(function () {
-      var u = URL.createObjectURL(new Blob([
-        html.replace('</body>', '<script>addEventListener("load",function(){setTimeout(function(){print()},400)})<\/script></body>')
-      ], { type: 'text/html' }));
-      var w = window.open(u, '_blank');
-      if (!w) msg('Il browser ha bloccato la nuova scheda: usa “Scarica PDF”.', 'err');
+      if (!openPdfForPrint(pf, logoSrc)) {
+        var u = URL.createObjectURL(new Blob([
+          html.replace('</body>', '<script>addEventListener("load",function(){setTimeout(function(){print()},400)})<\/script></body>')
+        ], { type: 'text/html' }));
+        var w = window.open(u, '_blank');
+        if (!w) msg('Il browser ha bloccato la nuova scheda: usa “Scarica PDF”.', 'err');
+      }
     }, 'Apertura non riuscita');
     var b2 = document.createElement('button');
     b2.className = 'btn';
@@ -500,7 +527,7 @@
     bar.appendChild(b1);
     bar.appendChild(b2);
     fb.appendChild(bar);
-    msg('La stampa diretta non è disponibile in questa vista: usa uno dei due pulsanti.', 'err');
+    msg('Usa «Apri PDF per stampare» e poi Condividi → Stampa per la stampante Wi-Fi.', 'err');
   }
 
   function docHtml(pf, logoSrc) {
@@ -522,6 +549,7 @@
     who = who.filter(Boolean);
 
     var head = (pf ? 'Proforma' : 'Preventivo') + (cur.num ? ' n. ' + cur.num : '');
+    var ord = ordineText();
     var dt = $('dat').value ? $('dat').value.split('-').reverse().join('/') : '';
     var val = '';
     if (!pf && N('vd') > 0 && $('dat').value) {
@@ -563,7 +591,7 @@
       '@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0}' +
       'body{font:10pt/1.45 Helvetica,Arial,sans-serif;color:#14151A;padding:14mm 18mm 22mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       '.c{text-align:center}.logo{width:14mm;height:14mm;display:block;margin:0 auto}' +
-      '.nm{font:700 20pt "Times New Roman",Times,serif;margin:3mm 0 0}.mu{color:#5A5C66}' +
+      '.nm{font:700 20pt "Times New Roman",Times,serif;margin:3mm 0 0}.mu{color:#5A5C66}.ord{color:#5A5C66;font-size:8.5pt;margin-top:1mm}' +
       '.rule{border-top:.4mm solid #2E5B45;margin:4mm 0 6mm}.ti{font:700 17pt "Times New Roman",Times,serif}' +
       '.cl{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin:7mm 0 6mm}.lb{color:#5A5C66;font-size:8.5pt}b{font-weight:700}' +
       'table{width:100%;border-collapse:collapse}th{font-size:9.5pt;text-align:right;border-bottom:.4mm solid #2E5B45;padding:0 0 2mm}' +
@@ -579,7 +607,9 @@
 
     return '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>' + esc(head) + '</title><style>' + css + '</style></head><body>' +
       '<div class="c"><img class="logo" src="' + (logoSrc || 'logo.png') + '" alt="">' +
-      '<div class="nm">' + esc($('sn').value) + '</div><div class="mu">' + esc($('sq').value) + '</div><div class="rule"></div>' +
+      '<div class="nm">' + esc($('sn').value) + '</div><div class="mu">' + esc($('sq').value) + '</div>' +
+      (ord ? '<div class="ord">' + esc(ord) + '</div>' : '') +
+      '<div class="rule"></div>' +
       '<div class="ti">' + esc(head) + '</div><div class="mu">' + esc(dt) + '</div>' +
       (val ? '<div class="mu">' + esc(val) + '</div>' : '') + '</div>' +
       '<div class="cl"><div><div class="lb">Intestato a</div>' +
@@ -594,52 +624,78 @@
       '</body></html>';
   }
 
+  function printViaIframe(html, onFail) {
+    var prev = $('pframe');
+    if (prev) prev.remove();
+    var iframe = document.createElement('iframe');
+    iframe.id = 'pframe';
+    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(iframe);
+    var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+    if (!doc) { onFail(); return; }
+    doc.open();
+    doc.write(html);
+    doc.close();
+    var fired = false;
+    function trigger() {
+      if (fired) return;
+      fired = true;
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } catch (e) {
+        console.error(e);
+        onFail();
+      }
+    }
+    iframe.onload = trigger;
+    setTimeout(trigger, 350);
+  }
+
   async function printDoc(pf) {
     var w = gate();
     if (w === false) return;
     $('fb').style.display = 'none';
-    var logoSrc = await U.getLogoDataUri();
-    var html = docHtml(pf, logoSrc);
-    var m = html.match(/<style>([\s\S]*?)<\/style>/);
-    var b = html.match(/<body>([\s\S]*)<\/body>/);
-    if (!m || !b) {
-      msg('Non riesco a preparare la pagina di stampa.', 'err');
-      return;
-    }
-    var pr = $('proot');
-    if (!pr) {
-      pr = document.createElement('div');
-      pr.id = 'proot';
-      document.body.appendChild(pr);
-    }
-    pr.innerHTML = b[1];
-    var st = $('pdstyle');
-    if (!st) {
-      st = document.createElement('style');
-      st.id = 'pdstyle';
-      document.head.appendChild(st);
-    }
-    st.textContent = '@page{size:A4;margin:0}' + scope(m[1]);
-    var started = false;
-    var onb = function () { started = true; };
-    var ona = function () {
-      window.removeEventListener('beforeprint', onb);
-      window.removeEventListener('afterprint', ona);
-      pdone();
-      msg('Stampa inviata o annullata.' + w);
-    };
-    window.addEventListener('beforeprint', onb);
-    window.addEventListener('afterprint', ona);
-    document.body.classList.add('printing');
-    try { window.print(); } catch (e) { console.error(e); }
-    setTimeout(function () {
-      if (!started) {
-        window.removeEventListener('beforeprint', onb);
-        window.removeEventListener('afterprint', ona);
-        pdone();
-        fallback(pf, html);
+
+    var isTouchMobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    var logoSync = U.getLogoDataUriSync();
+    var head = (pf ? 'Proforma' : 'Preventivo') + (cur.num ? ' n. ' + cur.num : '');
+    var filename = (pf ? 'proforma' : 'preventivo') + (cur.num ? '-' + cur.num : '') + '.pdf';
+
+    /* Su smartphone/tablet (iOS Safari, PWA Home Screen, Android):
+       usa Web Share API con il file PDF per aprire AirPrint / Stampa Wi-Fi nativa */
+    if (isTouchMobile && window.jspdf) {
+      var bl = null;
+      try { bl = pdfBlob(pf, logoSync); } catch (e) { console.error(e); }
+      if (bl) {
+        var file = null;
+        try { file = new File([bl], filename, { type: 'application/pdf' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: head });
+            msg('Documento condiviso / inviato alla stampa.' + w);
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+            console.error(e);
+          }
+        }
+        /* Fallback mobile: apri il PDF direttamente nel visualizzatore nativo (dove AirPrint funziona sempre) */
+        if (openPdfForPrint(pf, logoSync)) {
+          msg('PDF aperto: tocca Condividi → Stampa per stampare via Wi-Fi.' + w);
+          return;
+        }
       }
-    }, 1500);
+    }
+
+    var logoSrc = logoSync || await U.getLogoDataUri();
+    var html = docHtml(pf, logoSrc);
+
+    /* Su desktop (o fallback): stampa diretta tramite iframe nascosto senza rimuovere la pagina */
+    printViaIframe(html, function () {
+      fallback(pf, html, logoSrc);
+    });
   }
 
   function pdfBlob(pf, logo) {
@@ -681,21 +737,27 @@
       W('Js', C, { align: 'center' }, 24, 1);
     }
 
+    var ord = ordineText();
+    var shift = ord ? 4.5 : 0;
+
     y = 37; W($('sn').value || '', C, { align: 'center' }, 20, 1, IK, 'times');
     y = 42.5; W($('sq').value || '', C, { align: 'center' }, 9.5, 0, GR);
-    y = 48; L(m, R, G, 0.4);
-    y = 58; W((pf ? 'Proforma' : 'Preventivo') + (cur.num ? ' n. ' + cur.num : ''), C, { align: 'center' }, 17, 1, G, 'times');
-    y = 63.5;
+    if (ord) {
+      y = 47; W(ord, C, { align: 'center' }, 8.5, 0, GR);
+    }
+    y = 48 + shift; L(m, R, G, 0.4);
+    y = 58 + shift; W((pf ? 'Proforma' : 'Preventivo') + (cur.num ? ' n. ' + cur.num : ''), C, { align: 'center' }, 17, 1, G, 'times');
+    y = 63.5 + shift;
     if ($('dat').value) W($('dat').value.split('-').reverse().join('/'), C, { align: 'center' }, 9.5, 0, GR);
 
     if (!pf && N('vd') > 0 && $('dat').value) {
       var q = $('dat').value.split('-');
       var vt = new Date(+q[0], +q[1] - 1, +q[2] + N('vd'));
-      y = 68.5;
+      y = 68.5 + shift;
       W('Valido fino al ' + ('0' + vt.getDate()).slice(-2) + '/' + ('0' + (vt.getMonth() + 1)).slice(-2) + '/' + vt.getFullYear(), C, { align: 'center' }, 9, 0, GR);
     }
 
-    y = 76;
+    y = 76 + shift;
     W('Intestato a', m, null, 8.5, 0, GR);
     W('Oggetto', 112, null, 8.5, 0, GR);
 
@@ -705,7 +767,7 @@
     if ($('cad').value) l1.push($('cad').value);
     if (t !== 'pf' && $('csd').value) l1.push('SDI/PEC: ' + $('csd').value);
 
-    var yl = 81, yrPos = 81;
+    var yl = 81 + shift, yrPos = 81 + shift;
     l1.filter(Boolean).forEach(function (x, i) {
       d.splitTextToSize(x, 86).forEach(function (z) {
         y = yl;
@@ -951,7 +1013,6 @@
     $('cap').value = x.cap != null ? x.cap : 4;
     $('ivp').value = x.ivp != null ? x.ivp : 22;
     $('iv').checked = !!x.iv;
-    $('bo').checked = !!x.bo;
     $('vd').value = x.vd == null ? defVd : x.vd;
     $('ncd').value = x.ncd || '';
     ON = (x.onr || []).slice();
@@ -1208,8 +1269,8 @@
     $(id).addEventListener('input', function () { setDirty(true); });
   });
 
-  ['sc', 'iv', 'ivp', 'bo', 'cap', 'imp', 'cf', 'inps', 'cassa', 'ded', 'rv', 'rvp', 'sn', 'sq', 'sp', 'sb', 'vd', 'ncd'].forEach(function (id) {
-    var evName = (id === 'cassa' || id === 'iv' || id === 'bo' || id === 'ded' || id === 'rv') ? 'change' : 'input';
+  ['sc', 'iv', 'ivp', 'cap', 'imp', 'cf', 'inps', 'cassa', 'ded', 'rv', 'rvp', 'sn', 'sq', 'sp', 'sb', 'so', 'vd', 'ncd'].forEach(function (id) {
+    var evName = (id === 'cassa' || id === 'iv' || id === 'ded' || id === 'rv') ? 'change' : 'input';
     $(id).addEventListener(evName, function () {
       if (id === 'cassa') {
         var meta = cassaInfo();
@@ -1218,7 +1279,7 @@
       if (id === 'vd' && !cur.id) defVd = N('vd');
       if (id === 'ncd' && !cur.id) defNcd = $('ncd').value;
       calc();
-      if (PREF_FIELDS.indexOf(id) >= 0 || DEFAULT_PREF_FIELDS.indexOf(id) >= 0 || id === 'iv' || id === 'bo' || id === 'ded' || id === 'rv') {
+      if (PREF_FIELDS.indexOf(id) >= 0 || DEFAULT_PREF_FIELDS.indexOf(id) >= 0 || id === 'iv' || id === 'ded' || id === 'rv') {
         savePrefs();
       }
     });

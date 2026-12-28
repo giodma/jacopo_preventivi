@@ -122,6 +122,13 @@
     }
   }
 
+  function getLogoDataUriSync() {
+    return logoDataUriCache;
+  }
+
+  /* Precarica logo.png all'avvio per consentire stampa/condivisione sincrona su mobile */
+  getLogoDataUri();
+
   window.StudioUtils = {
     $: $,
     eur: eur,
@@ -132,6 +139,7 @@
     msg: msg,
     fail: fail,
     guard: guard,
-    getLogoDataUri: getLogoDataUri
+    getLogoDataUri: getLogoDataUri,
+    getLogoDataUriSync: getLogoDataUriSync
   };
 })();

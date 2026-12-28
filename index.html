@@ -116,6 +116,7 @@
             <div><label for="sq">Qualifica</label><input id="sq" value="Architetto · Roma"></div>
             <div><label for="sp">Partita IVA</label><input id="sp" inputmode="numeric"></div>
             <div><label for="sb">IBAN</label><input id="sb"></div>
+            <div class="w"><label for="so">Ordine degli Architetti P.P.C. di Roma e Provincia</label><input id="so" placeholder="Es. n. 12345 (numero di iscrizione)"></div>
           </div>
         </div>
 
@@ -156,11 +157,7 @@
             <input id="ivp" type="number" step="any" value="22">
             <span>%</span>
           </div>
-          <div class="opt noprint">
-            <input id="bo" type="checkbox" checked>
-            <label for="bo">Marca da bollo € 2 (fattura senza IVA oltre € 77,47)</label>
-          </div>
-          <p class="note noprint" id="bo-hint" hidden>Bollo non applicato: dovuto solo per importi esenti/forfettari superiori a € 77,47.</p>
+          <p class="note noprint" id="bo-hint">Marca da bollo € 2,00 applicata automaticamente oltre € 77,47 (senza IVA).</p>
           <div id="sum" style="margin-top:10px"></div>
           <p class="note" id="regn">Operazione senza IVA, in regime forfettario.</p>
         </div>

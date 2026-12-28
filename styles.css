@@ -176,6 +176,19 @@ select {
 input,
 textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: block;
+}
+
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 textarea {
@@ -184,6 +197,7 @@ textarea {
 
 select {
   background: var(--card);
+  max-width: 100%;
 }
 
 input:focus,
@@ -219,6 +233,14 @@ input.bad {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.g2 > * {
+  min-width: 0;
+}
+
+.g2 select {
+  width: 100%;
 }
 
 .g2 .w {
