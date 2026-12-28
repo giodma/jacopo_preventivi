@@ -1,0 +1,23 @@
+{
+  "name": "Studio – Preventivi e Contabilità",
+  "short_name": "Studio Js",
+  "description": "Gestione preventivi, proforma e contabilità per studio di architettura.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F2EC",
+  "theme_color": "#14151A",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

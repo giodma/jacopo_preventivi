@@ -1,52 +1,47 @@
 # Studio – Preventivi e Contabilità
 
-Web app per la gestione dello studio di architettura (Jacopo Sforza), in un'unica pagina con due sezioni:
+Web app statica (PWA) per la gestione dello studio di architettura (Jacopo Sforza), con due sezioni:
 
-- **Preventivi**: preventivi e proforma per i clienti (regime forfettario, Inarcassa 4%, rivalsa INPS opzionale), listino modificabile, stampa/PDF con logo.
-- **Contabilità**: entrate e uscite divise per mese, con categoria e descrizione, e riepilogo annuale.
+- **Preventivi**: preventivi e proforma per i clienti (regime forfettario, Inarcassa integrativo 4%, rivalsa INPS opzionale, bollo automatico oltre € 77,47, oneri anticipati art. 15 D.P.R. 633/1972), listino modificabile, duplicazione/eliminazione preventivi, stampa/PDF multipagina con logo.
+- **Contabilità**: entrate e uscite divise per mese, sincronizzazione automatica da Preventivi al saldo (principio di cassa), categorie e riepilogo annuale.
 
 Nella barra in alto si passa da una sezione all'altra; il tasto ◐ alterna visione diurna e notturna.
 
-Non serve alcuna installazione né compilazione: è un sito statico (`index.html` + `studio-standalone.js`).
+Non serve alcuna installazione né compilazione: è un sito statico pronto per GitHub Pages con supporto **PWA offline** (`manifest.json` + `sw.js`).
 
 ## Pubblicare su GitHub Pages
 
-1. Su GitHub crea un nuovo repository (es. `studio-app`).
-2. Carica tutti i file di questa cartella (**Add file → Upload files**), compreso `.nojekyll`.
-3. Vai in **Settings → Pages** → *Build and deployment* → **Deploy from a branch** → branch `main`, cartella `/ (root)` → **Save**.
-4. Dopo circa un minuto l'app è online su `https://TUO-UTENTE.github.io/studio-app/`.
+1. Su GitHub carica tutti i file del repository, compreso `.nojekyll`.
+2. Vai in **Settings → Pages** → *Build and deployment* → **Deploy from a branch** → branch `main`, cartella `/ (root)` → **Save**.
+3. Dopo circa un minuto l'app è online su `https://TUO-UTENTE.github.io/jacopo_preventivi/`.
 
 Da iPhone: apri il link in Safari → **Condividi → Aggiungi alla schermata Home**.
 
-Da terminale, in alternativa:
-
-```bash
-git init && git add . && git commit -m "Prima versione app Studio"
-git branch -M main
-git remote add origin https://github.com/TUO-UTENTE/studio-app.git
-git push -u origin main
-```
-
-## Cosa cambia rispetto alla versione dentro Claude
+## Funzioni nella versione GitHub Pages
 
 | Funzione | Su GitHub Pages |
 |---|---|
-| Preventivi, proforma, contabilità, riepiloghi | funzionano |
-| Download del PDF | funziona (il browser scarica il file) |
-| Salvataggio dati | **solo nel browser di quel dispositivo** (localStorage) |
-| Sincronizzazione tra iPhone e PC | **non disponibile** |
-| Allegati (proforma firmato, fattura emessa, ricevute) | **non disponibili** |
-| Copia di sicurezza (file JSON) | funziona |
+| Preventivi, proforma, contabilità, riepiloghi | funzionano (anche offline via PWA) |
+| Download del PDF (con footer multipagina e oneri art. 15) | funziona |
+| Salvataggio dati | **locale nel browser** (`localStorage`) |
+| Copia di sicurezza (esportazione e ripristino JSON) | funziona |
+| Sincronizzazione cloud automatica / Allegati | solo dentro Claude (nascosti automaticamente su GitHub Pages) |
 
 Punti da tenere presenti:
 
-- I dati restano nel browser: cancellare i dati del sito o cambiare browser/dispositivo li fa sparire. Per averli su più dispositivi serve aggiungere un servizio di sincronizzazione (es. Supabase o Firebase) o una funzione di esportazione/importazione.
-- Il PDF e i caratteri usano librerie online (cdnjs e Google Fonts): serve la connessione a internet.
+- I dati restano nel browser: usa regolarmente **Scarica copia di sicurezza** e **Ripristina copia (JSON)** per fare backup o trasferire i dati tra dispositivi (es. da PC a iPhone).
+- La generazione PDF usa `jsPDF` da CDN (con verifica SRI); se sei offline l'app scarica automaticamente una versione HTML stampabile.
 - Se il repository è pubblico chiunque può vedere il codice e il logo, ma **non i dati dei clienti**, che non sono mai nel repository.
-- Le pagine GitHub Pages di repository privati richiedono un piano a pagamento.
 
-## File
+## Struttura file
 
-- `index.html` – l'app completa
+- `index.html` – markup principale dell'applicazione
+- `styles.css` – stili (tema chiaro/scuro, responsive e stampa)
+- `js/utils.js` – utility condivise (parsing importi, formattazione valuta, gestione errori)
+- `js/preventivi.js` – gestione preventivi, proforma, PDF, riepilogo annuale e backup JSON
+- `js/contabilita.js` – gestione movimenti mensili/annuali e sincronizzazione con Preventivi
+- `js/app.js` – navigazione tra sezioni e registrazione Service Worker
 - `studio-standalone.js` – adattatore per usare l'app fuori da Claude
+- `logo.png`, `icon-192.png`, `apple-touch-icon.png` – asset grafici
+- `manifest.json`, `sw.js` – configurazione PWA e cache offline
 - `.nojekyll` – dice a GitHub Pages di servire i file così come sono
